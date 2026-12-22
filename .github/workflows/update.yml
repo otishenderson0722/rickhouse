@@ -1,0 +1,23 @@
+name: Check for new releases
+on:
+  schedule:
+    - cron: '17 11 * * *' # once a day, early morning in the US
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: update-releases
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/update_releases.py
+      - name: Save the list if it changed
+        run: |
+          git diff --quiet -- data/releases.json && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update new releases" -- data/releases.json
+          git pull --rebase
+          git push

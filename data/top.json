@@ -1,0 +1,45 @@
+{
+ "updated": "2026-12-22",
+ "groups": [
+  {
+   "title": "World Whiskies Awards",
+   "year": 2026,
+   "about": "Category winners, America round",
+   "source": "https://thewhiskeywash.com/whiskey-awards/the-worlds-best-bourbon-according-to-the-world-whiskies-awards-2026/",
+   "items": [
+    { "name": "New Riff Bottled in Bond", "distillery": "New Riff", "award": "Best Kentucky bourbon", "proof": 100, "age": "4 years or more" },
+    { "name": "Elmer T. Lee", "distillery": "Buffalo Trace", "award": "Best Kentucky single barrel", "proof": 90 },
+    { "name": "E.H. Taylor Jr. Small Batch", "distillery": "Buffalo Trace", "award": "Best Kentucky small batch", "proof": 100 },
+    { "name": "Maker's Mark 46", "distillery": "Maker's Mark", "award": "Best Kentucky finished bourbon" },
+    { "name": "15 Stars Artisan Collection", "distillery": "15 Stars (blender)", "award": "Best non-Kentucky bourbon", "proof": 109 },
+    { "name": "Wyoming Whiskey Buffalo Bill Cody", "distillery": "Wyoming Whiskey", "award": "Best non-Kentucky small batch", "proof": 97, "age": "6 years" },
+    { "name": "Presidential Dram 2 Term Bourbon", "distillery": "Proof and Wood (bottler)", "award": "Best non-Kentucky single barrel" },
+    { "name": "Redemption Cognac Cask Finish", "distillery": "Redemption", "award": "Best non-Kentucky finished bourbon", "proof": 99 }
+   ]
+  },
+  {
+   "title": "International Wine & Spirit Competition",
+   "year": 2026,
+   "about": "Judges' scores out of 100",
+   "source": "https://thewhiskeywash.com/whiskey-awards/the-worlds-best-bourbons-according-to-the-international-wine-spirits-competition-2026/",
+   "items": [
+    { "name": "Bardstown Lochs of Jura Barrel 10 Year", "distillery": "Bardstown Bourbon Company", "award": "Gold Outstanding", "score": 99, "age": "10 years" },
+    { "name": "Old Bardstown Bottled in Bond", "distillery": "Willett", "award": "Gold Outstanding", "score": 98, "proof": 100, "age": "4 years" },
+    { "name": "Kentucky Beau", "distillery": "Heaven Hill", "award": "Gold", "score": 97, "proof": 100, "age": "6 years" },
+    { "name": "Frey Ranch Inaugural Batch 1", "distillery": "Frey Ranch", "award": "Gold", "score": 97, "proof": 102, "age": "10 years" },
+    { "name": "Whiskey Tree Wheated Bourbon", "distillery": "Seven Three", "award": "Gold", "score": 97, "proof": 100 },
+    { "name": "Kentucke County 6 Year", "distillery": "15 Stars (blender)", "award": "Gold", "score": 96, "proof": 90, "age": "6 years" }
+   ]
+  },
+  {
+   "title": "North American Bourbon & Whiskey Competition",
+   "year": 2026,
+   "about": "Best of show, scores out of 100",
+   "source": "https://thewhiskeywash.com/whiskey-awards/the-best-of-show-whiskeys-from-the-north-american-bourbon-whiskey-competition-2026/",
+   "items": [
+    { "name": "Augusta Distillery Small Batch 6 Year", "distillery": "Augusta Distillery", "award": "Best of show, 1st place", "score": 97, "age": "6 years" },
+    { "name": "Blanton's Straight From the Barrel", "distillery": "Buffalo Trace", "award": "Best of show, 2nd place", "score": 96 }
+   ]
+  }
+ ]
+}
