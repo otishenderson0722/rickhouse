@@ -5,6 +5,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  pages: write
 concurrency: update-releases
 jobs:
   update:
@@ -13,7 +14,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 scripts/update_releases.py
-      - name: Save the list if it changed
+      - name: Save the list if it changed, then rebuild the site
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           git diff --quiet -- data/releases.json && exit 0
           git config user.name "github-actions[bot]"
@@ -21,3 +24,5 @@ jobs:
           git commit -m "Update new releases" -- data/releases.json
           git pull --rebase
           git push
+          # A push made by a job does not rebuild the site by itself, so ask for it.
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
