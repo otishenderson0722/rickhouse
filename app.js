@@ -346,7 +346,9 @@ async function bottleForm(b, owned) {
   let photo = b.photo;
   const v = k => esc(b[k] ?? '');
   return [`${back(editing ? '#/bottle/' + b.id : '#/shelf', editing ? 'Back' : 'My shelf')}<h1>${editing ? 'Edit bottle' : owned ? 'Add a bottle' : 'A bourbon I tried'}</h1><form>
-    <label class="photo"><span id="pic" style="display:contents">${photo ? `<img src="${esc(photo)}" alt="Bottle photo">` : ''}</span><span id="pt">${photo ? 'Change photo' : 'Take or choose a photo'}</span><input type="file" accept="image/*" id="ph"></label>
+    <label class="photo"><span id="pic" style="display:contents">${photo ? `<img src="${esc(photo)}" alt="Bottle photo">` : ''}</span><span>Snap the label to fill in details</span><input type="file" accept="image/*" id="scan"></label>
+    <div id="read" class="note" role="status" hidden></div>
+    <label class="btn line pick"><span id="pt">${photo ? 'Change photo only' : 'Add a photo only'}</span><input type="file" accept="image/*" id="ph"></label>
     <label class="f">Bourbon name<input name="name" required maxlength="200" autocomplete="off" value="${v('name')}"></label>
     <label class="f">Distillery<input name="distillery" maxlength="200" autocomplete="off" value="${v('distillery')}"></label>
     <div class="row"><label class="f">Proof<input name="proof" inputmode="decimal" value="${v('proof')}"></label><label class="f">Age<input name="age" maxlength="40" placeholder="8 years" value="${v('age')}"></label></div>
@@ -357,11 +359,42 @@ async function bottleForm(b, owned) {
     <button class="btn">${b.owned || editing ? 'Save' : 'Save and rate it'}</button></form>`,
   () => {
     let loading = Promise.resolve();
-    $('#ph').onchange = safely(e => {
-      const f = e.target.files[0]; if (!f) return;
+    const setPhoto = f => {
       $('#pt').textContent = 'Getting the photo ready…';
-      return loading = shrink(f).then(p => { photo = p; $('#pic').innerHTML = `<img src="${p}" alt="Bottle photo">`; $('#pt').textContent = 'Change photo'; },
-        err => { $('#pt').textContent = 'Take or choose a photo'; toast(err.message); });
+      return loading = shrink(f).then(p => { photo = p; if (!$('#pic')) return; $('#pic').innerHTML = `<img src="${p}" alt="Bottle photo">`; $('#pt').textContent = 'Change photo only'; },
+        err => { if ($('#pt')) $('#pt').textContent = photo ? 'Change photo only' : 'Add a photo only'; toast(err.message); });
+    };
+    $('#ph').onchange = safely(async e => { const f = e.target.files[0]; if (f) await setPhoto(f); });
+    // Label reading only fills boxes that are empty or that an earlier reading filled.
+    const box = $('#read'), filled = {};
+    const fill = d => {
+      for (const k of ['name', 'distillery', 'proof', 'age']) {
+        const i = $(`[name=${k}]`), old = i.value.trim();
+        if (old && old !== filled[k]) continue;
+        i.value = filled[k] = String(d[k] ?? '');
+      }
+    };
+    let scans = 0;
+    $('#scan').onchange = safely(async e => {
+      const f = e.target.files[0]; if (!f) return;
+      const mine = ++scans, here = () => mine === scans && box.isConnected;
+      e.target.value = '';
+      await setPhoto(f);
+      if (!here()) return;
+      box.hidden = false; box.textContent = 'Reading the label… The first time can take a minute.';
+      let d;
+      try { d = await (await import('./scan.js')).readLabel(f, p => { if (p && here()) box.textContent = `Reading the label… ${Math.round(p * 100)}%`; }); }
+      catch (err) { console.error(err); if (here()) box.textContent = 'The label reader could not start. Check your signal and try again, or type the details in.'; return; }
+      if (!here()) return;
+      const best = d.bottles[0];
+      if (!best && !d.proof && !d.age) { box.textContent = "I couldn't read that label. Try again closer, straight on and without glare, or type the details in."; return; }
+      fill(best || { proof: d.proof, age: d.age });
+      box.innerHTML = best ? `<div class="name">Please check these details</div><p class="sub">${d.proof ? '' : "I couldn't read the proof, so I used the usual one for this bottle. "}Not the right bottle? Tap another match, or type over it.</p><div class="chips">${d.bottles.map((x, i) => `<button type="button" class="chip" data-hit="${i}" aria-pressed="${!i}">${esc(x.name)}</button>`).join('')}</div>`
+        : '<div class="name">I found part of it</div><p class="sub">Please type the name, and check the rest.</p>';
+      box.querySelectorAll('[data-hit]').forEach(c => c.onclick = () => {
+        fill(d.bottles[c.dataset.hit]);
+        box.querySelectorAll('[data-hit]').forEach(o => o.setAttribute('aria-pressed', o === c));
+      });
     });
     $('[name=owned]').onchange = e => { $('#own').style.display = e.target.checked ? 'flex' : 'none'; };
     $('[name=fill]').oninput = e => { $('#fl').textContent = `How full: ${e.target.value}%, ${status(+e.target.value).toLowerCase()}`; };
@@ -402,6 +435,7 @@ async function draw() {
     app.innerHTML = html;
     const tab = { release: 'new', addrelease: 'new', bottle: 'shelf', add: 'shelf', tried: 'shelf', edit: 'shelf', rate: 'shelf', backup: 'home' }[screen] || screen;
     document.getElementById('tabs').innerHTML = TABS.map(([k, t, d]) => `<a href="#/${k}" ${k === tab ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>${t}</a>`).join('');
+    if (!$('#scan')) import('./scan.js').then(m => m.stopReader(), () => {});
     if (location.hash !== last) { last = location.hash; scrollTo(0, 0); app.focus({ preventScroll: true }); }
     await wire?.();
   } catch (e) {

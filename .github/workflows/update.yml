@@ -18,10 +18,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git diff --quiet -- data/releases.json && exit 0
+          git diff --quiet -- data && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Update new releases" -- data/releases.json
+          git commit -m "Update new releases" -- data
           git pull --rebase
           git push
           # A push made by a job does not rebuild the site by itself, so ask for it.

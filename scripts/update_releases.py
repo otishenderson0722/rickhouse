@@ -18,6 +18,7 @@ import zipfile
 
 URL = "https://idh-be.iowa.gov/api/v1/datasets/1029/rows.csv"
 OUT = pathlib.Path(__file__).resolve().parent.parent / "data" / "releases.json"
+CATALOG = OUT.with_name("catalog.json")
 MONTHS_BACK = 2
 
 # Who makes it, for brands where the supplier on the list is only the parent company.
@@ -74,10 +75,8 @@ def clean_name(text):
     text = re.sub(r"\bBIB\b", "Bottled in Bond", text)
     text = re.sub(r"\b(\d+)\s*(?:YR|YO|Y)\b", r"\1 Year", text, flags=re.I)
     text = re.sub(r"\bEH Taylor\b", "E.H. Taylor", text)
-    text = re.sub(r"\bMakers\b", "Maker's", text)
-    text = re.sub(r"\bAngels\b", "Angel's", text)
-    text = re.sub(r"\bBookers\b", "Booker's", text)
-    return re.sub(r"\s+", " ", text)
+    text = re.sub(r"\b(Maker|Angel|Booker|Baker|Blanton|Russell|Jefferson|Jack Daniel|Parker|Bowman|Michter)s\b", r"\1's", text)
+    return re.sub(r"\s+", " ", text).strip(" -")
 
 
 def age_of(row, name):
@@ -126,6 +125,26 @@ def build(table, today):
     return sorted(found.values(), key=lambda r: (r["date"], r["name"]))
 
 
+def catalog(table):
+    """Every American whiskey on the list, so a label photo can be matched to a known bottle."""
+    found = {}
+    for row in sorted(table, key=lambda r: r["list_on"], reverse=True):
+        raw = re.sub(r"\s*\bDISCO?\b.*$|\s*USE CODE.*$", "", row["im_desc"].strip())
+        kind, volume = row["category_name"], number(row["bottle_volume_ml"]) or 0
+        if not re.search(r"bourbon|whiske?y|\brye\b", kind + " " + raw, re.I) or not 375 <= volume <= 1750 or (number(row["proof"]) or 0) < 80:
+            continue
+        if re.search(r"scotch|canad|irish|japan|malt|cream|cordial|vodka|rum|tequila|gin\b|cocktail|brand", kind, re.I):
+            continue
+        if re.search(r"^BP |\bBTB\b|barrel buy|buy the barrel|w/|gift|\bpack\b|\bcans?\b|irish|scotch|sampler|glass|traypack|\bPET\b|water bottle|japan|liqueur", raw, re.I):
+            continue
+        name = clean_name(raw)
+        maker = next((d for p, d in DISTILLERY if re.search(p, name, re.I)), "")
+        if not maker and re.search("distill", row["vendor_name"], re.I):
+            maker = supplier(row["vendor_name"])
+        found.setdefault(name.lower(), [name, maker, number(row["proof"]), age_of(row, name)])
+    return sorted(found.values(), key=lambda r: r[0].lower())
+
+
 def main():
     today = dt.date.today()
     table = rows(download(URL))
@@ -141,7 +160,10 @@ def main():
         "listDate": max(r["report_as_of"] for r in table),
         "releases": releases,
     }, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
-    print(f"Saved {len(releases)} releases.")
+    known = catalog(table)
+    if len(known) > 500:
+        CATALOG.write_text("[\n" + ",\n".join(json.dumps(r, ensure_ascii=False) for r in known) + "\n]\n", encoding="utf-8")
+    print(f"Saved {len(releases)} releases and {len(known)} known bottles.")
 
 
 if __name__ == "__main__":
