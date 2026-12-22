@@ -32,7 +32,7 @@ export function num(v) {
   return Number.isFinite(n) ? n : null;
 }
 
-export const money = n => n == null ? '' : '$' + (Number.isInteger(n) ? n : n.toFixed(2));
+export const money = n => n == null ? '' : '$' + n.toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 });
 
 export function status(fill) {
   return fill >= 100 ? 'Sealed' : fill <= 0 ? 'Empty' : 'Open';

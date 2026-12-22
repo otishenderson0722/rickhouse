@@ -22,6 +22,8 @@ const $ = (s, el = app) => el.querySelector(s);
 const newId = () => Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
 const today = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
 const go = h => { if (location.hash === h) draw(); else location.hash = h; };
+// Like go, but swiping back skips the page being left (a finished form, or something just deleted).
+const swap = h => { if (location.hash === h) draw(); else location.replace(h); };
 const view = { month: '', shelf: 'All', top: 'awards' };
 let feed = { releases: [] }, feedFailed = false, awards = { groups: [] };
 
@@ -160,7 +162,7 @@ const screens = {
       if (wish) await markSeen([id]);
       $('#want')?.addEventListener('click', async () => { await addWish(r.name, id); toast('Added to your wish list'); draw(); });
       $('#have').onclick = () => { draft = { name: r.name, distillery: r.distillery || '', proof: r.proof, age: r.age, price: r.price }; go('#/add'); };
-      $('#del')?.addEventListener('click', async () => { if (await ask('Delete this release?', 'Delete')) { await db.del('releases', id); go('#/new'); } });
+      $('#del')?.addEventListener('click', async () => { if (await ask('Delete this release?', 'Delete')) { await db.del('releases', id); swap('#/new'); } });
     }];
   },
 
@@ -173,23 +175,23 @@ const screens = {
       <button class="btn">Save release</button></form>`,
     () => onSubmit(async f => {
       await db.put('releases', { id: newId(), name: f.name.trim(), distillery: f.distillery.trim(), proof: num(f.proof), age: f.age.trim(), price: num(f.price), date: f.date, mine: true });
-      view.month = f.date.slice(0, 7); toast('Release saved'); go('#/new');
+      view.month = f.date.slice(0, 7); toast('Release saved'); swap('#/new');
     })];
   },
 
   async top() {
     const rated = (await db.all('bottles')).filter(b => b.rating != null).sort((a, b) => b.rating - a.rating || a.name.localeCompare(b.name));
-    const mine = view.top === 'mine';
+    const mine = view.top === 'mine', wanted = new Set((await db.all('wishes')).map(w => w.name.toLowerCase()));
     return [`<h1>Highly rated</h1>${chips('top', [['awards', 'Award winners'], ['mine', 'My top rated']], view.top)}
       ${mine ? `${rated.map(bottleCard).join('') || '<p class="muted">Rate a bourbon and it shows up here, best first.</p>'}<a class="btn" href="#/tried">Rate a bourbon I tried</a>`
         : awards.groups.map((g, i) => `<h2>${esc(g.title)} ${g.year}</h2><p class="sub">${esc(g.about)}. <a class="muted" href="${esc(g.source)}" target="_blank" rel="noopener">Source</a></p>
         ${g.items.map((x, j) => `<div class="card"><div class="info"><div class="name">${esc(x.name)}</div><div class="sub">${esc(x.award)}${x.score ? `, ${x.score} points` : ''}</div><div class="sub">${esc([x.distillery, x.proof && x.proof + ' proof', x.age].filter(Boolean).join(', '))}</div></div>
-        <button class="btn line small" data-want="${i},${j}" aria-label="Add ${esc(x.name)} to my wish list">Want it</button></div>`).join('')}`).join('') || '<p class="muted">The awards list could not load. Check your signal and open the app again.</p>'}`,
+        <button class="btn line small" data-want="${i},${j}" aria-label="Add ${esc(x.name)} to my wish list" ${wanted.has(x.name.toLowerCase()) ? 'disabled>On list' : '>Want it'}</button></div>`).join('')}`).join('') || '<p class="muted">The awards list could not load. Check your signal and open the app again.</p>'}`,
     () => {
       app.querySelectorAll('[data-top]').forEach(b => b.onclick = () => { view.top = b.dataset.top; draw(); });
       app.querySelectorAll('[data-want]').forEach(b => b.onclick = async () => {
         const [i, j] = b.dataset.want.split(',');
-        await addWish(awards.groups[i].items[j].name); b.textContent = 'Added'; b.disabled = true; toast('Added to your wish list');
+        await addWish(awards.groups[i].items[j].name); b.textContent = 'On list'; b.disabled = true; toast('Added to your wish list');
       });
     }];
   },
@@ -223,7 +225,7 @@ const screens = {
         f.onchange = safely(async () => { b.fill = +f.value; await db.put('bottles', b); toast('Saved'); });
       }
       $('#del').onclick = safely(async () => {
-        if (await ask(`Delete ${b.name}, with its photo and notes? This can't be undone.`, 'Delete')) { await db.del('bottles', id); toast('Deleted'); go('#/shelf'); }
+        if (await ask(`Delete ${b.name}, with its photo and notes? This can't be undone.`, 'Delete')) { await db.del('bottles', id); toast('Deleted'); swap('#/shelf'); }
       });
     }];
   },
@@ -265,7 +267,7 @@ const screens = {
           addOwn(k); b[k] = [...$(`[data-part=${k}]`).children].filter(c => c.getAttribute('aria-pressed') === 'true').map(c => c.textContent);
         }
         b.rating = +f.rating; b.words = f.words.trim();
-        await db.put('bottles', b); toast('Rating saved'); go('#/bottle/' + id);
+        await db.put('bottles', b); toast('Rating saved'); swap('#/bottle/' + id);
       });
     }];
   },
@@ -387,10 +389,11 @@ async function bottleForm(b, owned) {
       catch (err) { console.error(err); if (here()) box.textContent = 'The label reader could not start. Check your signal and try again, or type the details in.'; return; }
       if (!here()) return;
       const best = d.bottles[0];
-      if (!best && !d.proof && !d.age) { box.textContent = "I couldn't read that label. Try again closer, straight on and without glare, or type the details in."; return; }
+      if (!best && !d.proof && !d.age) { box.textContent = "I couldn't read that label. Try again closer, straight on and without glare, or type the details in."; box.scrollIntoView({ block: 'center' }); return; }
       fill(best || { proof: d.proof, age: d.age });
       box.innerHTML = best ? `<div class="name">Please check these details</div><p class="sub">${d.proof ? '' : "I couldn't read the proof, so I used the usual one for this bottle. "}Not the right bottle? Tap another match, or type over it.</p><div class="chips">${d.bottles.map((x, i) => `<button type="button" class="chip" data-hit="${i}" aria-pressed="${!i}">${esc(x.name)}</button>`).join('')}</div>`
         : '<div class="name">I found part of it</div><p class="sub">Please type the name, and check the rest.</p>';
+      box.scrollIntoView({ block: 'center' });
       box.querySelectorAll('[data-hit]').forEach(c => c.onclick = () => {
         fill(d.bottles[c.dataset.hit]);
         box.querySelectorAll('[data-hit]').forEach(o => o.setAttribute('aria-pressed', o === c));
@@ -404,7 +407,7 @@ async function bottleForm(b, owned) {
       await db.put('bottles', b);
       if (wish) await db.del('wishes', wish);
       navigator.storage?.persist?.();
-      toast('Saved'); go(!b.owned && b.rating == null ? '#/rate/' + b.id : '#/bottle/' + b.id);
+      toast('Saved'); swap(!b.owned && b.rating == null ? '#/rate/' + b.id : '#/bottle/' + b.id);
     });
   }];
 }

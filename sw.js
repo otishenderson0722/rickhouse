@@ -1,5 +1,5 @@
 // Lets the app open with no signal. Uses the newest files when online, the saved copy when not.
-const CACHE = 'rickhouse-v2';
+const CACHE = 'rickhouse-v3';
 // The label reader (ocr/) is large, so it is saved the first time it is used.
 const FILES = ['./', 'index.html', 'style.css', 'app.js', 'lib.js', 'db.js', 'label.js', 'scan.js', 'manifest.webmanifest',
   'data/releases.json', 'data/top.json', 'data/catalog.json', 'icons/icon-180.png', 'icons/icon-192.png',
