@@ -1,6 +1,6 @@
 {
- "checked": "2027-01-01",
- "listDate": "2026-12-01",
+ "checked": "2027-01-02",
+ "listDate": "2027-01-01",
  "releases": [
   {
    "id": "ia-916955",
@@ -182,7 +182,7 @@
    "id": "ia-76711",
    "name": "Penelope Rio",
    "distillery": "",
-   "supplier": "Luxco",
+   "supplier": "Luxco Inc / Sempreon Branded Spirits",
    "proof": 98,
    "age": "",
    "price": 60,
@@ -193,7 +193,7 @@
    "id": "ia-21054",
    "name": "Penelope Toasted Bourbon Private Batch - Marshmallow Toast",
    "distillery": "",
-   "supplier": "Luxco",
+   "supplier": "Luxco Inc / Sempreon Branded Spirits",
    "proof": 110,
    "age": "",
    "price": 52.5,
@@ -204,7 +204,7 @@
    "id": "ia-21212",
    "name": "Rebel 10 Year Single Barrel",
    "distillery": "",
-   "supplier": "Luxco",
+   "supplier": "Luxco Inc / Sempreon Branded Spirits",
    "proof": 100,
    "age": "10 years",
    "price": 75,
@@ -443,24 +443,13 @@
    "date": "2026-12-01"
   },
   {
-   "id": "ia-19134",
-   "name": "Murray Hill Special Release No.5",
-   "distillery": "",
-   "supplier": "Vino.com dba Total Beverage Solution",
-   "proof": 111,
-   "age": "",
-   "price": 149.25,
-   "size": 750,
-   "date": "2026-12-01"
-  },
-  {
    "id": "ia-921291",
    "name": "Redemption Bourbon 18 Year The Ancients",
    "distillery": "",
    "supplier": "W J Deutsch & Sons",
    "proof": 103,
    "age": "18 years",
-   "price": 360,
+   "price": 300,
    "size": 750,
    "date": "2026-12-01"
   },
@@ -526,7 +515,7 @@
    "supplier": "Bacardi Usa",
    "proof": 110,
    "age": "",
-   "price": 67.5,
+   "price": 56.25,
    "size": 750,
    "date": "2027-01-01"
   },
@@ -542,6 +531,28 @@
    "date": "2027-01-01"
   },
   {
+   "id": "ia-916845",
+   "name": "Blanton's Bourbon",
+   "distillery": "Buffalo Trace",
+   "supplier": "Sazerac Company",
+   "proof": 93,
+   "age": "",
+   "price": 33.75,
+   "size": 375,
+   "date": "2027-01-01"
+  },
+  {
+   "id": "ia-917627",
+   "name": "Dark Arts Whiskey House, Core, Bourbon Finished with Toasted",
+   "distillery": "",
+   "supplier": "Dark Arts Whiskey House",
+   "proof": 100,
+   "age": "",
+   "price": 45,
+   "size": 750,
+   "date": "2027-01-01"
+  },
+  {
    "id": "ia-916980",
    "name": "Fiddler Chin Music Curveball Blended Bourbon",
    "distillery": "",
@@ -549,6 +560,39 @@
    "proof": 100,
    "age": "6 years",
    "price": 54.47,
+   "size": 750,
+   "date": "2027-01-01"
+  },
+  {
+   "id": "ia-922596",
+   "name": "Fiddler Encore Bourbon Whiskey Cigar Batch",
+   "distillery": "",
+   "supplier": "ASW Distillery",
+   "proof": 118,
+   "age": "8 years",
+   "price": 63.77,
+   "size": 750,
+   "date": "2027-01-01"
+  },
+  {
+   "id": "ia-24642",
+   "name": "Garrison Brothers Bottled in Bond Texas Straight Bourbon 100",
+   "distillery": "",
+   "supplier": "Lone Star Distillery, LLC/Garrison Brothers Distillery",
+   "proof": 100,
+   "age": "6 years",
+   "price": 67.5,
+   "size": 750,
+   "date": "2027-01-01"
+  },
+  {
+   "id": "ia-86572",
+   "name": "Murray Hill Special Release",
+   "distillery": "",
+   "supplier": "Vino.com dba Total Beverage Solution",
+   "proof": 111,
+   "age": "",
+   "price": 150.36,
    "size": 750,
    "date": "2027-01-01"
   },
@@ -571,6 +615,17 @@
    "proof": 90,
    "age": "4 years",
    "price": 37.5,
+   "size": 750,
+   "date": "2027-01-01"
+  },
+  {
+   "id": "ia-21227",
+   "name": "Redemption Wheated Bourbon",
+   "distillery": "",
+   "supplier": "W J Deutsch & Sons",
+   "proof": 96,
+   "age": "",
+   "price": 37.25,
    "size": 750,
    "date": "2027-01-01"
   },
@@ -617,6 +672,138 @@
    "price": 112.5,
    "size": 750,
    "date": "2027-01-01"
+  },
+  {
+   "id": "ia-21242",
+   "name": "1792 Sweet Wheat Bourbon",
+   "distillery": "Barton 1792",
+   "supplier": "Sazerac Company",
+   "proof": 91,
+   "age": "",
+   "price": 30,
+   "size": 750,
+   "date": "2027-02-01"
+  },
+  {
+   "id": "ia-16809",
+   "name": "Blanton's Straight From the Barrel Bourbon",
+   "distillery": "Buffalo Trace",
+   "supplier": "Sazerac Company",
+   "proof": 128,
+   "age": "",
+   "price": 135,
+   "size": 750,
+   "date": "2027-02-01"
+  },
+  {
+   "id": "ia-21589",
+   "name": "E.H. Taylor Jr Single Barrel",
+   "distillery": "Buffalo Trace",
+   "supplier": "Sazerac Company",
+   "proof": 100,
+   "age": "",
+   "price": 52.5,
+   "size": 750,
+   "date": "2027-02-01"
+  },
+  {
+   "id": "ia-917015",
+   "name": "FIddler Antique Bourbon",
+   "distillery": "",
+   "supplier": "ASW Distillery",
+   "proof": 116,
+   "age": "8 years",
+   "price": 75,
+   "size": 750,
+   "date": "2027-02-01"
+  },
+  {
+   "id": "ia-78774",
+   "name": "Green River Cold Brew",
+   "distillery": "",
+   "supplier": "The Bardstown Bourbon Company",
+   "proof": 86,
+   "age": "4 years",
+   "price": 20.24,
+   "size": 750,
+   "date": "2027-02-01"
+  },
+  {
+   "id": "ia-918433",
+   "name": "Green River Kentucky Straight Bourbon Single Barrel",
+   "distillery": "",
+   "supplier": "The Bardstown Bourbon Company",
+   "proof": 121,
+   "age": "6 years",
+   "price": 44.99,
+   "size": 750,
+   "date": "2027-02-01"
+  },
+  {
+   "id": "ia-918440",
+   "name": "Green River Wheated Bourbon Single Barrel",
+   "distillery": "",
+   "supplier": "The Bardstown Bourbon Company",
+   "proof": 116,
+   "age": "6 years",
+   "price": 44.99,
+   "size": 750,
+   "date": "2027-02-01"
+  },
+  {
+   "id": "ia-20384",
+   "name": "Old Forester 1924 Whiskey Row Series",
+   "distillery": "Old Forester",
+   "supplier": "Brown Forman",
+   "proof": 100,
+   "age": "",
+   "price": 95.18,
+   "size": 750,
+   "date": "2027-02-01"
+  },
+  {
+   "id": "ia-76252",
+   "name": "Penelope Havana Rum Maple Double Cask Finish",
+   "distillery": "",
+   "supplier": "Luxco Inc / Sempreon Branded Spirits",
+   "proof": 93,
+   "age": "",
+   "price": 60,
+   "size": 750,
+   "date": "2027-02-01"
+  },
+  {
+   "id": "ia-919809",
+   "name": "T12 Distillery Straight Shot Whiskey",
+   "distillery": "",
+   "supplier": "T12 Distillery",
+   "proof": 100,
+   "age": "4 years",
+   "price": 13.5,
+   "size": 750,
+   "date": "2027-02-01"
+  },
+  {
+   "id": "ia-22026",
+   "name": "Weller 12 Year",
+   "distillery": "Buffalo Trace",
+   "supplier": "Sazerac Company",
+   "proof": 90,
+   "age": "12 years",
+   "price": 37.5,
+   "size": 750,
+   "date": "2027-02-01"
+  },
+  {
+   "id": "ia-22046",
+   "name": "Weller Single Barrel Bourbon",
+   "distillery": "Buffalo Trace",
+   "supplier": "Sazerac Company",
+   "proof": 97,
+   "age": "",
+   "price": 45,
+   "size": 750,
+   "date": "2027-02-01"
   }
  ]
 }
